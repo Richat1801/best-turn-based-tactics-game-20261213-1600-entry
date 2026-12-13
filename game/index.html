@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Tactics — The Ashen Vale</title>
+<style>
+  :root{
+    --ink:#f3e9d2; --muted:#b8a888; --panel:#1d1712; --panel2:#2a2018;
+    --line:#5a4630; --gold:#e8b64c; --ember:#ff7a3c; --teal:#39c2a5;
+    --red:#e05252; --blue:#4c9be8; --good:#7ac74f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0d0a08;color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+  #app{display:flex;flex-direction:column;height:100vh;
+    background:radial-gradient(1200px 600px at 30% -10%,#3a2415 0%,#171008 55%,#0d0a08 100%)}
+  header{display:flex;align-items:center;gap:14px;padding:4px 14px 2px;min-height:48px}
+  #logo{font-size:25px;letter-spacing:3px;font-weight:bold;color:var(--gold);
+    text-shadow:0 2px 10px rgba(255,122,60,.45);white-space:nowrap}
+  #logo small{display:block;font-size:10px;letter-spacing:4px;color:var(--muted);font-weight:normal}
+  #objective{flex:1;text-align:center;font-size:14px;color:var(--ink)}
+  #objective b{color:var(--gold)}
+  #objective .sub{font-size:11.5px;color:var(--muted);font-style:italic}
+  .hbtn{background:linear-gradient(#3d2c1c,#2a1e12);color:var(--ink);border:1px solid var(--line);
+    border-radius:6px;padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer}
+  .hbtn:hover{border-color:var(--gold);color:#fff}
+  #turnbar{display:flex;align-items:center;gap:6px;padding:2px 14px 5px;min-height:38px}
+  #chips{flex:1;min-width:0}
+  #turnbar .lbl{font-size:10px;letter-spacing:2px;color:var(--muted);margin-right:2px;white-space:nowrap}
+  .chip{display:flex;align-items:center;gap:3px;padding:2px 6px 2px 3px;border-radius:20px;
+    border:1.5px solid var(--line);background:rgba(20,14,9,.85);font-size:10.5px;white-space:nowrap}
+  .chip .dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:bold;color:#14100b;border:1.5px solid rgba(255,255,255,.35)}
+  .chip.foe{border-color:#7a3a3a}.chip.ally{border-color:#3a6a8a}
+  .chip.now{border-color:var(--gold);box-shadow:0 0 12px rgba(232,182,76,.65);background:#3a2a12}
+  .chip.done{opacity:.38}
+  .chip .hp{color:var(--muted);font-size:11px}
+  #roundlbl{margin-left:auto;font-size:13px;color:var(--gold);white-space:nowrap}
+  main{flex:1;display:flex;gap:10px;padding:0 12px 10px;min-height:0}
+  #boardwrap{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+  #board{border:2px solid var(--line);border-radius:8px;box-shadow:0 12px 44px rgba(0,0,0,.7);
+    cursor:pointer;max-width:100%;max-height:100%}
+  aside{width:318px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}
+  aside>*{flex:none} aside>#log{flex:1 1 auto}
+  .card{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:9px;padding:7px 11px}
+  .card h3{margin:0 0 6px;font-size:10.5px;letter-spacing:2.5px;color:var(--muted);font-weight:normal}
+  #unitcard{min-height:104px}
+  #unitname{font-size:20px;color:#fff;line-height:1.1}
+  #unitclass{font-size:12px;color:var(--gold);letter-spacing:1px}
+  .hpbar{height:11px;background:#0d0a08;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:6px 0 3px}
+  .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#5da23e,#93d95e);transition:width .35s}
+  .hpbar.foe i{background:linear-gradient(90deg,#a23e3e,#e06a5e)}
+  #unitstats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink);margin-top:4px}
+  #unitstats span b{color:var(--gold)}
+  #unitdesc{font-size:11px;color:var(--muted);font-style:italic;margin-top:3px;line-height:1.3}
+  #actions{display:flex;flex-direction:column;gap:5px}
+  .abtn{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:5px 10px;
+    background:linear-gradient(#3d2c1c,#281c11);color:var(--ink);border:1px solid var(--line);
+    border-radius:7px;font-family:inherit;cursor:pointer}
+  .abtn:hover:not(:disabled){border-color:var(--gold)}
+  .abtn.armed{border-color:var(--ember);box-shadow:0 0 10px rgba(255,122,60,.55);background:#452712}
+  .abtn:disabled{opacity:.42;cursor:default}
+  .abtn .key{flex:none;width:20px;height:20px;border:1px solid var(--line);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gold);background:#171008}
+  .abtn .an{font-size:14.5px;color:#fff}
+  .abtn .ad{font-size:11px;color:var(--muted);line-height:1.25}
+  .abtn .cd{margin-left:auto;font-size:11px;color:var(--ember);white-space:nowrap}
+  #forecast{min-height:56px;font-size:13px;line-height:1.38}
+  #forecast .vs{font-size:15px;color:#fff}
+  #forecast .big{color:var(--gold);font-size:17px}
+  #forecast .warn{color:var(--red)} #forecast .ok{color:var(--good)}
+  #log{flex:1;min-height:52px;overflow:hidden;font-size:11.5px;line-height:1.42;color:var(--muted)}
+  #log div b{color:var(--ink)} #log .hit{color:#f0c987} #log .miss{color:#8d99ae}
+  #log .kill{color:var(--ember)} #log .heal{color:var(--good)} #log .sys{color:var(--gold)}
+  #hint{font-size:11.5px;color:var(--muted);text-align:center;padding:0 4px}
+  .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(8,5,3,.72);z-index:20}
+  .overlay.on{display:flex}
+  .sheet{width:min(860px,94vw);max-height:94vh;overflow:auto;background:linear-gradient(170deg,#2e2114,#1a120b);
+    border:1.5px solid var(--gold);border-radius:14px;padding:26px 34px;text-align:center;
+    box-shadow:0 24px 80px rgba(0,0,0,.85)}
+  .sheet h1{margin:0;font-size:52px;letter-spacing:6px;color:var(--gold);
+    text-shadow:0 3px 18px rgba(255,122,60,.5)}
+  .sheet h2{margin:2px 0 10px;font-size:15px;letter-spacing:5px;color:var(--muted);font-weight:normal}
+  .sheet p{font-size:14.5px;line-height:1.55;color:var(--ink);max-width:660px;margin:8px auto}
+  .maps{display:flex;gap:12px;justify-content:center;margin:16px 0 6px}
+  .mapcard{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:12px 10px;background:rgba(0,0,0,.3);cursor:pointer}
+  .mapcard:hover,.mapcard.sel{border-color:var(--gold);background:rgba(232,182,76,.09)}
+  .mapcard .mn{font-size:17px;color:#fff}.mapcard .md{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:4px}
+  .mapcard .stars{color:var(--gold);letter-spacing:2px;font-size:13px}
+  .bigbtn{background:linear-gradient(#b5762a,#8a5518);color:#fff8ea;border:1.5px solid var(--gold);
+    border-radius:9px;padding:12px 38px;font-family:inherit;font-size:18px;letter-spacing:2px;cursor:pointer;margin:10px 5px 2px}
+  .bigbtn:hover{filter:brightness(1.15)}
+  .ghostbtn{background:none;color:var(--muted);border:1px solid var(--line);border-radius:9px;
+    padding:11px 22px;font-family:inherit;font-size:15px;cursor:pointer;margin:10px 5px 2px}
+  .roster{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 2px}
+  .rcard{width:122px;border:1px solid var(--line);border-radius:9px;padding:8px 6px;background:rgba(0,0,0,.32)}
+  .rcard canvas{display:block;margin:0 auto}
+  .rcard .rn{font-size:13.5px;color:#fff}.rcard .rc{font-size:10.5px;color:var(--gold);letter-spacing:1px}
+  .rcard .rd{font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:3px}
+  table.keys{margin:10px auto;border-collapse:collapse;font-size:13.5px;text-align:left}
+  table.keys td{padding:3px 14px;color:var(--ink)} table.keys td:first-child{color:var(--gold);white-space:nowrap}
+  .statgrid{display:flex;gap:26px;justify-content:center;margin:14px 0}
+  .statgrid .sv{font-size:30px;color:#fff}.statgrid .sl{font-size:10.5px;letter-spacing:2px;color:var(--muted)}
+  #rank{font-size:74px;color:var(--gold);line-height:1;text-shadow:0 4px 24px rgba(255,122,60,.6)}
+  #banner{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.9);z-index:15;
+    font-size:42px;letter-spacing:7px;color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.9),0 0 40px rgba(255,122,60,.55);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center}
+  #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #banner small{display:block;font-size:16px;letter-spacing:4px;color:var(--gold)}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="logo">EMBERFALL<small>TACTICS · THE ASHEN VALE</small></div>
+    <div id="objective"></div>
+    <button class="hbtn" id="btn-help">? Help (H)</button>
+    <button class="hbtn" id="btn-sound">Sound: on (M)</button>
+    <button class="hbtn" id="btn-menu">Campaign</button>
+  </header>
+  <div id="turnbar"><span class="lbl">TURN<br>ORDER</span><div id="chips" style="display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden"></div><span id="roundlbl"></span></div>
+  <main>
+    <div id="boardwrap"><canvas id="board" width="840" height="600" aria-label="Emberfall Tactics battlefield grid"></canvas></div>
+    <aside>
+      <section class="card" id="unitcard"></section>
+      <section class="card"><h3 id="actiontitle">ORDERS</h3><div id="actions"></div></section>
+      <section class="card"><h3>COMBAT FORECAST</h3><div id="forecast"></div></section>
+      <section class="card" id="log"></section>
+      <div id="hint">Blue: move · red foe: strike · 1–2 abilities · Space wait · T threat</div>
+    </aside>
+  </main>
+</div>
+<div id="banner"></div>
+<div class="overlay" id="ov-title"></div>
+<div class="overlay" id="ov-help"></div>
+<div class="overlay" id="ov-end"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
